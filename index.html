@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Moyenne - Médecine Dentaire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2a6ac5;
+            --secondary: #4a9df7;
+            --accent: #ff7d47;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(42, 106, 197, 0.8) 0%, rgba(74, 157, 247, 0.8) 100%), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f8f9fa"/><path d="M0 0L100 100" stroke="%23e4e8f0" stroke-width="2"/><path d="M100 0L0 100" stroke="%23e4e8f0" stroke-width="2"/></svg>');
+            background-size: cover;
+            color: white;
+            text-align: center;
+            padding-top: 70px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator i {
+            font-size: 2rem;
+            display: block;
+            text-align: center;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) translateX(-50%);
+            }
+            40% {
+                transform: translateY(-20px) translateX(-50%);
+            }
+            60% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+        }
+
+        .trimestre-section {
+            padding: 5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .trimestre-section h2 {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--primary);
+            font-size: 2.2rem;
+        }
+
+        .coefficient {
+            font-size: 1.2rem;
+            color: var(--dark);
+            font-weight: 400;
+        }
+
+        .modules-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .module-card.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .module-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .module-coefficient {
+            background: var(--secondary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(74, 157, 247, 0.2);
+        }
+
+        .module-moyenne {
+            font-weight: 600;
+            text-align: center;
+            padding: 0.8rem;
+            background: var(--light);
+            border-radius: 6px;
+            margin-top: 1rem;
+            color: var(--primary);
+        }
+
+        .trimestre-result {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            color: white;
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .trimestre-result.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .trimestre-result h3 {
+            font-size: 1.8rem;
+        }
+
+        .final-result {
+            padding: 5rem 5%;
+            text-align: center;
+            background: var(--light);
+        }
+
+        .result-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .final-average {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 2rem 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        #calculate-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(42, 106, 197, 0.4);
+        }
+
+        #calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(42, 106, 197, 0.6);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: var(--dark);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                margin-top: 1rem;
+            }
+            
+            .nav-links li {
+                margin: 0 0.5rem;
+            }
+            
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-content p {
+                font-size: 1.2rem;
+            }
+            
+            .modules-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .trimestre-section {
+                padding: 3rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <i class="fas fa-tooth"></i>
+                <span>Dentiste Calculator</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#trimestre1">Trimestre 1</a></li>
+                <li><a href="#trimestre2">Trimestre 2</a></li>
+                <li><a href="#trimestre3">Trimestre 3</a></li>
+                <li><a href="#resultat">Résultat Final</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Calculateur de Moyenne</h1>
+                <p>Pour les étudiants en médecine dentaire</p>
+                <div class="scroll-indicator">
+                    <span>Défiler vers le bas</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </section>
+
+        <section id="trimestre1" class="trimestre-section">
+            <h2>Premier Trimestre <span class="coefficient">(Coefficient Total: 26)</span></h2>
+            <div class="modules-container">
+                <!-- Les modules seront générés par JavaScript -->
+            </div>
+            <div class="trimestre-result">
+                <h3>Moyenne du Trimestre: <span id="moyenne1">0.00</span></h3>
+            </div>
+        </section>
+
+        <section id="trimestre2" class="trimestre-section">
+            <h2>Deuxième Trimestre <span class="coefficient">(Coefficient Total: 28)</span></h2>
+            <div class="modules-container">
+                <!-- Les modules seront générés par JavaScript -->
+            </div>
+            <div class="trimestre-result">
+                <h3>Moyenne du Trimestre: <span id="moyenne2">0.00</span></h3>
+            </div>
+        </section>
+
+        <section id="trimestre3" class="trimestre-section">
+            <h2>Troisième Trimestre <span class="coefficient">(Coefficient Total: 24)</span></h2>
+            <div class="modules-container">
+                <!-- Les modules seront générés par JavaScript -->
+            </div>
+            <div class="trimestre-result">
+                <h3>Moyenne du Trimestre: <span id="moyenne3">0.00</span></h3>
+            </div>
+        </section>
+
+        <section id="resultat" class="final-result">
+            <div class="result-container">
+                <h2>Moyenne Finale</h2>
+                <div class="final-average">
+                    <span id="moyenne-finale">0.00</span>
+                </div>
+                <button id="calculate-btn">Calculer la Moyenne</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Calculateur de Moyenne - Médecine Dentaire</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // تعريف البيانات الخاصة بالمواد لكل فصل
+            const trimestres = {
+                trimestre1: {
+                    coefficientTotal: 26,
+                    modules: [
+                        { nom: "Anatomie", formule: "EMD×2+TP/3", coefficient: 4, champs: ["EMD", "TP"] },
+                        { nom: "Cytologie", formule: "EMD+TD/2", coefficient: 4, champs: ["EMD", "TD"] },
+                        { nom: "Chimie", formule: "EMD×2+TP/3", coefficient: 3, champs: ["EMD", "TP"] },
+                        { nom: "Biomath", formule: "EMD+TD/2", coefficient: 3, champs: ["EMD", "TD"] },
+                        { nom: "Biochimie", formule: "EMD+TD/2", coefficient: 3, champs: ["EMD", "TD"] },
+                        { nom: "Biophysique", formule: "EMD×2+TP/3", coefficient: 3, champs: ["EMD", "TP"] },
+                        { nom: "Physique", formule: "EMD+TD/2", coefficient: 2, champs: ["EMD", "TD"] },
+                        { nom: "Génétique", formule: "EMD+TD/2", coefficient: 2, champs: ["EMD", "TD"] },
+                        { nom: "Français", formule: "EMD×2+TD/3", coefficient: 1, champs: ["EMD", "TD"] },
+                        { nom: "English", formule: "EMD×2+TD/3", coefficient: 1, champs: ["EMD", "TD"] }
+                    ]
+                },
+                trimestre2: {
+                    coefficientTotal: 28,
+                    modules: [
+                        { nom: "Physiologie", formule: "EMD+TD/2", coefficient: 2, champs: ["EMD", "TD"] },
+                        { nom: "Anatomie", formule: "EMD×2+TP/3", coefficient: 4, champs: ["EMD", "TP"] },
+                        { nom: "Histologie", formule: "EMD+TD/2", coefficient: 4, champs: ["EMD", "TD"] },
+                        { nom: "Chimie", formule: "EMD×2+TP/3", coefficient: 3, champs: ["EMD", "TP"] },
+                        { nom: "Biomath", formule: "EMD+TD/2", coefficient: 3, champs: ["EMD", "TD"] },
+                        { nom: "Biochimie", formule: "EMD+TD/2", coefficient: 3, champs: ["EMD", "TD"] },
+                        { nom: "Biophysique", formule: "EMD×2+TP/3", coefficient: 3, champs: ["EMD", "TP"] },
+                        { nom: "Physique", formule: "EMD+TD/2", coefficient: 2, champs: ["EMD", "TD"] },
+                        { nom: "Génétique", formule: "EMD+TD/2", coefficient: 2, champs: ["EMD", "TD"] },
+                        { nom: "Français", formule: "EMD×2+TD/3", coefficient: 1, champs: ["EMD", "TD"] },
+                        { nom: "English", formule: "EMD×2+TD/3", coefficient: 1, champs: ["EMD", "TD"] }
+                    ]
+                },
+                trimestre3: {
+                    coefficientTotal: 24,
+                    modules: [
+                        { nom: "Physiologie", formule: "EMD+TD/2", coefficient: 2, champs: ["EMD", "TD"] },
+                        { nom: "Anatomie", formule: "EMD×2+TP/3", coefficient: 4, champs: ["EMD", "TP"] },
+                        { nom: "Embryologie", formule: "EMD+TD/2", coefficient: 4, champs: ["EMD", "TD"] },
+                        { nom: "Chimie", formule: "EMD×2+TP/3", coefficient: 3, champs: ["EMD", "TP"] },
+                        { nom: "Biomath", formule: "EMD+TD/2", coefficient: 3, champs: ["EMD", "TD"] },
+                        { nom: "Biochimie", formule: "EMD+TD/2", coefficient: 3, champs: ["EMD", "TD"] },
+                        { nom: "Biophysique", formule: "EMD×2+TP/3", coefficient: 3, champs: ["EMD", "TP"] },
+                        { nom: "Français", formule: "EMD×2+TD/3", coefficient: 1, champs: ["EMD", "TD"] },
+                        { nom: "English", formule: "EMD×2+TD/3", coefficient: 1, champs: ["EMD", "TD"] }
+                    ]
+                }
+            };
+
+            // إنشاء واجهة المواد لكل فصل
+            for (const trimestreId in trimestres) {
+                const trimestre = trimestres[trimestreId];
+                const container = document.querySelector(`#${trimestreId} .modules-container`);
+                
+                trimestre.modules.forEach((module, index) => {
+                    const moduleCard = document.createElement('div');
+                    moduleCard.className = 'module-card';
+                    moduleCard.style.animationDelay = `${index * 0.1}s`;
+                    moduleCard.id = `${trimestreId}-${module.nom.toLowerCase().replace(/\s+/g, '-')}`;
+                    
+                    moduleCard.innerHTML = `
+                        <div class="module-header">
+                            <span class="module-name">${module.nom}</span>
+                            <span class="module-coefficient">Coefficient: ${module.coefficient}</span>
+                        </div>
+                        <div class="module-formule">Formule: ${module.formule}</div>
+                        ${module.champs.map(champ => `
+                            <div class="input-group">
+                                <label for="${trimestreId}-${module.nom.toLowerCase().replace(/\s+/g, '-')}-${champ.toLowerCase()}">Note ${champ}:</label>
+                                <input type="number" min="0" max="20" step="0.01" 
+                                       id="${trimestreId}-${module.nom.toLowerCase().replace(/\s+/g, '-')}-${champ.toLowerCase()}" 
+                                       class="note-input" 
+                                       data-trimestre="${trimestreId}" 
+                                       data-module="${module.nom}" 
+                                       data-champ="${champ}">
+                            </div>
+                        `).join('')}
+                        <div class="module-moyenne">Moyenne: <span class="module-moyenne-value">0.00</span></div>
+                    `;
+                    
+                    container.appendChild(moduleCard);
+                });
+            }
+
+            // إضافة تأثير الظهور للبطاقات
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        if (entry.target.classList.contains('module-card')) {
+                            entry.target.classList.add('animate');
+                        } else if (entry.target.classList.contains('trimestre-result')) {
+                            entry.target.classList.add('animate');
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.module-card, .trimestre-result').forEach(el => {
+                observer.observe(el);
+            });
+
+            // إضافة أحداث لحساب المعدل عند تغيير القيم
+            document.querySelectorAll('.note-input').forEach(input => {
+                input.addEventListener('input', calculerMoyennes);
+            });
+
+            document.getElementById('calculate-btn').addEventListener('click', calculerMoyenneFinale);
+
+            // وظيفة حساب متوسط المادة
+            function calculerMoyenneModule(module, valeurs) {
+                let moyenne = 0;
+                
+                // التأكد من أن جميع القيم موجودة
+                for (const champ of module.champs) {
+                    if (isNaN(valeurs[champ]) || valeurs[champ] === '') {
+                        return 0;
+                    }
+                }
+                
+                switch(module.formule) {
+                    case "EMD×2+TP/3":
+                        moyenne = (valeurs.EMD * 2 + valeurs.TP) / 3;
+                        break;
+                    case "EMD+TD/2":
+                        moyenne = (valeurs.EMD + valeurs.TD) / 2;
+                        break;
+                    case "EMD×2+TD/3":
+                        moyenne = (valeurs.EMD * 2 + valeurs.TD) / 3;
+                        break;
+                }
+                
+                return Math.round(moyenne * 100) / 100;
+            }
+
+            // وظيفة حساب متوسط الفصل
+            function calculerMoyenneTrimestre(trimestreId) {
+                const trimestre = trimestres[trimestreId];
+                let sommeNotesPonderees = 0;
+                let sommeCoefficients = 0;
+                
+                trimestre.modules.forEach(module => {
+                    const valeurs = {};
+                    
+                    module.champs.forEach(champ => {
+                        const input = document.getElementById(`${trimestreId}-${module.nom.toLowerCase().replace(/\s+/g, '-')}-${champ.toLowerCase()}`);
+                        valeurs[champ] = parseFloat(input.value) || 0;
+                    });
+                    
+                    const moyenneModule = calculerMoyenneModule(module, valeurs);
+                    
+                    // تحديث قيمة متوسط المادة المعروضة
+                    const moyenneElement = document.querySelector(`#${trimestreId}-${module.nom.toLowerCase().replace(/\s+/g, '-')} .module-moyenne-value`);
+                    if (moyenneElement && moyenneModule > 0) {
+                        moyenneElement.textContent = moyenneModule.toFixed(2);
+                    } else if (moyenneElement) {
+                        moyenneElement.textContent = "0.00";
+                    }
+                    
+                    if (moyenneModule > 0) {
+                        sommeNotesPonderees += moyenneModule * module.coefficient;
+                        sommeCoefficients += module.coefficient;
+                    }
+                });
+                
+                if (sommeCoefficients === 0) return 0;
+                
+                const moyenneTrimestre = sommeNotesPonderees / sommeCoefficients;
+                document.getElementById(`moyenne${trimestreId.slice(-1)}`).textContent = moyenneTrimestre.toFixed(2);
+                
+                return Math.round(moyenneTrimestre * 100) / 100;
+            }
+
+            // وظيفة حساب جميع المعدلات
+            function calculerMoyennes() {
+                const moyenne1 = calculerMoyenneTrimestre('trimestre1');
+                const moyenne2 = calculerMoyenneTrimestre('trimestre2');
+                const moyenne3 = calculerMoyenneTrimestre('trimestre3');
+                
+                return [moyenne1, moyenne2, moyenne3];
+            }
+
+            // وظيفة حساب المعدل النهائي
+            function calculerMoyenneFinale() {
+                const [moyenne1, moyenne2, moyenne3] = calculerMoyennes();
+                
+                if (moyenne1 > 0 && moyenne2 > 0 && moyenne3 > 0) {
+                    const moyenneFinale = (moyenne1 + moyenne2 + moyenne3) / 3;
+                    document.getElementById('moyenne-finale').textContent = moyenneFinale.toFixed(2);
+                    
+                    // إضافة تأثير عند ظهور النتيجة
+                    const finalAverageElement = document.querySelector('.final-average');
+                    finalAverageElement.style.animation = 'none';
+                    setTimeout(() => {
+                        finalAverageElement.style.animation = 'pulse 2s infinite';
+                    }, 10);
+                } else {
+                    alert("Veuillez remplir toutes les notes pour calculer la moyenne finale.");
+                }
+            }
+
+            // تهيئة بعض القيم العشوائية للعرض التوضيحي
+            function initDemoValues() {
+                document.querySelectorAll('.note-input').forEach(input => {
+                    const randomValue = (Math.random() * 10 + 8).toFixed(2);
+                    input.value = randomValue;
+                });
+                calculerMoyennes();
+            }
+
+            // تفعيل القيم العشوائية للعرض التوضيحي (يمكن إزالتها في النسخة النهائية)
+            initDemoValues();
+        });
+    </script>
+</body>
+</html>
